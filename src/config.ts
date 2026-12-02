@@ -106,8 +106,8 @@ export function loadConfig(options: LoadConfigOptions = {}): Config {
 
 	const stateDir = resolve(expandHome(env.PI_QQBOT_STATE_DIR ?? file.stateDir ?? join(homedir(), ".pi-qqbot")));
 	const cwd = resolve(expandHome(file.cwd ?? join(stateDir, "workspace")));
-	mkdirSync(stateDir, { recursive: true });
-	mkdirSync(cwd, { recursive: true });
+	mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+	mkdirSync(cwd, { recursive: true, mode: 0o700 });
 
 	return {
 		appId,

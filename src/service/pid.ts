@@ -33,7 +33,7 @@ export function processIdentity(pid: number): ProcessIdentity | undefined {
 }
 
 export function writePidRecord(path: string, record: PidRecord): void {
-	writeFileSync(path, `${JSON.stringify(record, null, "\t")}\n`, "utf8");
+	writeFileSync(path, `${JSON.stringify(record, null, "\t")}\n`, { encoding: "utf8", mode: 0o600 });
 }
 
 export function readPidRecord(path: string): PidRecord | undefined {
@@ -67,7 +67,7 @@ export function isRecordedProcessAlive(record: PidRecord): boolean {
 /** 独占创建文件；已存在返回 false。 */
 export function createExclusive(path: string): boolean {
 	try {
-		closeSync(openSync(path, "wx"));
+		closeSync(openSync(path, "wx", 0o600));
 		return true;
 	} catch {
 		return false;

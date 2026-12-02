@@ -46,10 +46,10 @@ jobs:
 
       - name: 校验发布包内容
         run: |
-          npm pack --dry-run 2>&1 | tee /tmp/pack.log
-          grep -q "dist/cli.js" /tmp/pack.log
-          grep -q "bin/pi-qqbot.js" /tmp/pack.log
-          if grep -q "pi-qqbot.json" /tmp/pack.log; then
+          npm pack --dry-run 2>&1 | tee pack.log
+          grep -q "dist/cli.js" pack.log
+          grep -q "bin/pi-qqbot.js" pack.log
+          if grep -q "pi-qqbot.json" pack.log; then
             echo "真实配置不应进包" && exit 1
           fi
 

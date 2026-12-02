@@ -1,6 +1,6 @@
 import type { AgentBackend, AgentEvent, ImageAttachment } from "../src/types.ts";
 
-/** 最小测试替身：记录调用，手动驱动事件。 */
+/** 最小测试替身：记录调用，手动驱动事件。返回值用中性哨兵，命令层测试验证透传而非复述真实文案。 */
 export class FakeBackend implements AgentBackend {
 	readonly sent: { text: string; images: ImageAttachment[]; mode: "queue" | "steer" }[] = [];
 	disposed = false;
@@ -30,22 +30,22 @@ export class FakeBackend implements AgentBackend {
 	}
 
 	async compact(): Promise<string> {
-		return "已压缩会话历史";
+		return "compact-result";
 	}
 
 	async reload(): Promise<string> {
 		this.reloads += 1;
-		return "已重新扫描技能与资源，上下文保留";
+		return "reload-result";
 	}
 
 	reloads = 0;
 
 	async status(): Promise<string> {
-		return `状态：${this.sessionFile ?? "内存会话"}`;
+		return "status-result";
 	}
 
 	async model(query?: string): Promise<string> {
-		return query ? `已切换到 ${query}` : "当前模型：fake/model";
+		return query ? `model-switched:${query}` : "model-current";
 	}
 
 	dispose(): void {

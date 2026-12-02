@@ -59,7 +59,7 @@ const diskIo: StoreIo = {
 	write: (path, content) => {
 		mkdirSync(dirname(path), { recursive: true });
 		const temp = `${path}.${process.pid}.tmp`;
-		writeFileSync(temp, content, "utf8");
+		writeFileSync(temp, content, { encoding: "utf8", mode: 0o600 });
 		renameSync(temp, path);
 	},
 };

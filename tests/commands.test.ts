@@ -93,14 +93,14 @@ describe("runCommand", () => {
 
 	it("/reload 重建资源但保留上下文", async () => {
 		const ctx = context();
-		expect(await runCommand("/reload", ctx)).toContain("上下文保留");
+		expect(await runCommand("/reload", ctx)).toContain("reload-result");
 		expect(ctx.fake.reloads).toBe(1);
 	});
 
 	it("/model 无参数列出、有参数切换", async () => {
 		const ctx = context();
-		expect(await runCommand("/model", ctx)).toBe("当前模型：fake/model");
-		expect(await runCommand("/model fake/other", ctx)).toBe("已切换到 fake/other");
+		expect(await runCommand("/model", ctx)).toBe("model-current");
+		expect(await runCommand("/model fake/other", ctx)).toBe("model-switched:fake/other");
 	});
 
 	it("/ping 拆出网络与处理耗时", async () => {

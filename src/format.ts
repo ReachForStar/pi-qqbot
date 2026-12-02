@@ -11,8 +11,13 @@ export function formatToolResult(event: { name: string; isError: boolean; durati
 	const status = event.isError ? "✗" : "✓";
 	const elapsed = event.durationMs === undefined ? "" : `（${formatDuration(event.durationMs)}）`;
 	const preview = event.preview ? truncate(event.preview.replace(/\s+/g, " ").trim()) : "";
-	const suffix = preview ? `: ${preview}` : event.isError ? " 失败" : "";
-	return `${status} ${event.name}${elapsed}${suffix}`;
+	return `${status} ${event.name}${elapsed}${resultSuffix(preview, event.isError)}`;
+}
+
+/** 成功给结果摘要，失败补「失败」，都没有则空。 */
+function resultSuffix(preview: string, isError: boolean): string {
+	if (preview) return `: ${preview}`;
+	return isError ? " 失败" : "";
 }
 
 /**

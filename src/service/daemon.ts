@@ -53,7 +53,7 @@ export async function startService(options: StartOptions): Promise<StartResult> 
 	const rotated = rotateLog(options.paths.logFile, options.maxLogBytes ?? 0);
 	// 子进程直接写日志文件：如果继承父进程的管道，父进程退出后管道仍被持有，
 	// 调用方的 `| tail` 会一直等不到 EOF
-	const logFd = openSync(options.paths.logFile, "a");
+	const logFd = openSync(options.paths.logFile, "a", 0o600);
 	const child = spawn(options.command, options.args, {
 		cwd: options.cwd,
 		detached: true,

@@ -14,7 +14,7 @@ export class ProcessLock {
 
 	acquire(record: PidRecord): void {
 		if (createExclusive(this.path)) {
-			writeFileSync(this.path, `${JSON.stringify(record)}\n`, "utf8");
+			writeFileSync(this.path, `${JSON.stringify(record)}\n`, { encoding: "utf8", mode: 0o600 });
 			this.held = true;
 			return;
 		}
@@ -24,7 +24,7 @@ export class ProcessLock {
 			throw new Error(`已有实例在运行（PID ${holder.pid}），先停止它再启动`);
 		}
 		// 持有者已经不在：回收残留锁
-		writeFileSync(this.path, `${JSON.stringify(record)}\n`, "utf8");
+		writeFileSync(this.path, `${JSON.stringify(record)}\n`, { encoding: "utf8", mode: 0o600 });
 		this.held = true;
 	}
 
