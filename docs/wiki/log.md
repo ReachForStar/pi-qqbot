@@ -2,6 +2,14 @@
 
 > 最新记录在最上方。
 
+## [2026-12-03] 仓库完善：文档一致性、代码质量遗留与治理文件
+
+- A 文档/CI：README 测试数量校正为 19 文件 141 项；`ci.yml` 打包日志从 `/tmp/pack.log` 改到工作区相对 `pack.log`；`task_todo/` 两个过期等待项按事实更新（fork 功能已落地、npm 0.1.4 已发布）。
+- B 代码质量：`vitest.config.ts` 纳入 `tsconfig`；`formatToolResult` 嵌套三元改为提前返回的 `resultSuffix`；`stateDir`/`cwd` 新建 `0o700`，`members.json`/`sessions.json`/PID/锁/日志新建 `0o600`（实测权限位符合）；`FakeBackend` 返回值改中性哨兵，命令测试断言透传。
+- C 治理：新增 `CONTRIBUTING.md`、`SECURITY.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.yml`、`.github/PULL_REQUEST_TEMPLATE.md`、`.editorconfig`；issue 模板用仓库内 `yaml` 包解析通过。
+- 验证：`npm run verify` 全绿（typecheck + 19 文件 141 项 + build）；权限位实测。
+- 新增规格页 `specs/repo-polish-2026-12-03.md`；审查记录页标注 low 项处理状态。
+
 ## [2026-11-27] 修首次配置死路并重写快速开始
 
 - 发现真实缺陷：未授权提示里的 openid 被 `maskOpenid` 脱敏，新装用户拿不到完整标识，而 `/me`、`/pair` 又要求已在名单内 —— 首次配置没有任何可行路径。改为私聊回完整「你的 openid」、群聊回完整「本群的 openid」（本人/本群标识，不属于第三方泄漏）。

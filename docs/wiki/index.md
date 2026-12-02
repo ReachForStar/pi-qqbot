@@ -3,7 +3,7 @@ title: 知识库索引
 type: index
 tags: [索引]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-03
 status: active
 ---
 
@@ -32,6 +32,10 @@ status: active
 
 - [ADR-001 pi agent 接入 QQ Bot 的桥接方案](decisions/adr-001-pi-qqbot-channel-bridge.md) —— 选定进程内 SDK 桥接，扩展只做工具与权限门；含模块划分、关键 API 与风险
 - [ADR-002 以编译产物发行到 npm](decisions/adr-002-npm-distribution.md) —— `tsc` 构建到 `dist/`、`bin` 薄封装、`files` 白名单、配置跟 cwd
+
+## specs
+
+- [仓库完善（文档一致性、代码质量遗留、治理文件）](specs/repo-polish-2026-12-03.md) —— A 文档/CI 一致性、B 代码质量 low 项、C 治理文件的验收与验证
 
 ## queries
 

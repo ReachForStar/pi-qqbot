@@ -3,7 +3,7 @@ title: 代码审查记录（ocr / 2026-11-27）
 type: query
 tags: [code-review, ocr, 缺陷, pi-qqbot]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-03
 sources: []
 status: active
 ---
@@ -82,3 +82,5 @@ status: active
 ## 未修（原 low 项）
 
 `bot.log` 无轮转、`.pi-qqbot` 默认 umask、`vitest.config.ts` 不在 `tsc include` 内、`formatToolLine` 的嵌套三元、`splitList` 解析两次、测试替身返回值自证。
+
+> 2026-12-03 更新：日志轮转已由 `src/service/rotate.ts` 实现（启动时轮转，`PI_QQBOT_LOG_MAX_MB` 控制）；`splitList` 已不存在；`vitest.config.ts` 已纳入 `tsconfig`；`formatToolResult` 的嵌套三元已改为提前返回；`stateDir` 与敏感文件权限已收紧；测试替身返回值改为中性哨兵。剩余未处理：`previewToolResult` 求值两次、部分测试仅断言透传。

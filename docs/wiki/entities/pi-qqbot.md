@@ -3,7 +3,7 @@ title: pi-qqbot（本项目实现现状）
 type: entity
 tags: [pi-qqbot, qqbot, 实现, 桥接]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-03
 status: active
 ---
 
@@ -46,6 +46,8 @@ status: active
 
 渠道侧与 agent 侧通过 `src/types.ts` 的两个接口解耦：`AgentBackend`（会话）与 `Sink`（渲染目标）。两侧实现互不引用对方的库，测试用最小替身注入（`tests/fake-backend.ts`）。
 
+测试替身返回值用中性哨兵（`compact-result`、`reload-result`、`model-current` 等），命令层测试验证透传，不复述真实文案（2026-12-03）。
+
 ## 仓库与 CI（2026-11-27）
 
 - 远端：<https://github.com/ReachForStar/pi-qqbot>（public，默认分支 `main`）。
@@ -55,6 +57,10 @@ status: active
   - 版本徽标必须显式指定颜色：shields.io 按语义化版本上色，**0.x 默认橙色**，1.0.0 起才自动变蓝（实测 `ms@2.1.3` 蓝、`wtfnode@0.10.1` 橙）。
   - 许可证徽标用静态样式：`img.shields.io/npm/l/...` 在 npm 暂存发布期间取不到包会渲染成 `package not found`，且错误结果缓存 4 小时。
 - 弃用 Node 20 的原因：vitest 5 依赖 `Map.groupBy`（Node 22+），在 20 上测试进程直接崩，`engines` 同步改为 `>=22`。action 用 `checkout@v7` / `setup-node@v7`，不再出现 Node 20 弃用告警。
+
+仓库治理文件（2026-12-03）：`CONTRIBUTING.md`（环境、常用命令、开发与提交约定、发布流程）、`SECURITY.md`（支持版本与私下报告渠道）、`.github/ISSUE_TEMPLATE/`（缺陷报告与功能请求）、`.github/PULL_REQUEST_TEMPLATE.md`、`.editorconfig`（tab 缩进、LF、UTF-8）。
+
+敏感文件权限（2026-12-03）：`stateDir` 与 `cwd` 新建为 `0o700`；`members.json`、`sessions.json`、PID、锁与日志新建为 `0o600`。只作用于新建，不主动改写既有用户数据；实测新建 stateDir/cwd=700、members/sessions/pid/lock=600。
 
 ## 配置来源（2026-11-27 改为 JSON 文件）
 
@@ -91,7 +97,7 @@ status: active
 - **QQ 平台连通**：真实凭据启动，`getAppAccessToken` 取到 token → `wss://api.sgroup.qq.com/websocket` READY，日志「已连接 QQ 开放平台（AppID &lt;APPID&gt;）」，SIGTERM 干净退出。
 - **真实 QQ 往返**：私聊发「你是谁」「你用的是什么模型？」，第一条立即建会话并跑完（含一次工具调用），第二条在运行中排队；回复发送接口均返回 200。会话文件 `~/.pi-qqbot/sessions/*.jsonl` 里可见 user → assistant → toolResult → assistant 完整链路。
 - **真实 pi 链路**（`tests/integration-agent.ts`）：创建会话 → `prompt` → 工具调用（`▸ ls`）→ 文本增量 → `settled` 收尾 → 会话文件落盘 → 用同一文件恢复，状态显示历史保留（用户 1 条、助手 2 条、工具调用 1 次）。
-- **单元测试**：6 个文件 27 项通过（切分、映射表、路由、事件绑定、命令、配置）；`tsc --noEmit` 无错误。
+- **单元测试**：19 个文件 141 项通过（2026-12-03 实测）；`tsc --noEmit` 无错误。
 
 ## 开发与发布的一致性（易踩）
 
