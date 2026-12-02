@@ -2,6 +2,13 @@
 
 > 最新记录在最上方。
 
+## [2026-12-03] 维护 GitHub 仓库信息
+
+- 设置仓库 homepage 为 npm 包页；补 topics：pi、pi-coding-agent、qqbot、qq、agent、bridge、bot（取自 `package.json.keywords`）。
+- 核对：description 与 `package.json` 一致、MIT 已识别；Release v0.1.4 为 Latest 且说明取自 CHANGELOG，v0.1.1–v0.1.4 齐全。
+- CI 最新提交三任务全绿（ubuntu Node 22/24 + macOS）。
+- 治理文件：CONTRIBUTING 与 PR 模板已被 GitHub 识别；SECURITY.md 与 issue 模板（`.github/ISSUE_TEMPLATE/`）已推上远端。
+
 ## [2026-12-03] 仓库完善：文档一致性、代码质量遗留与治理文件
 
 - A 文档/CI：README 测试数量校正为 19 文件 141 项；`ci.yml` 打包日志从 `/tmp/pack.log` 改到工作区相对 `pack.log`；`task_todo/` 两个过期等待项按事实更新（fork 功能已落地、npm 0.1.4 已发布）。

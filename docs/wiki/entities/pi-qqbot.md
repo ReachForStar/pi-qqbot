@@ -48,9 +48,10 @@ status: active
 
 测试替身返回值用中性哨兵（`compact-result`、`reload-result`、`model-current` 等），命令层测试验证透传，不复述真实文案（2026-12-03）。
 
-## 仓库与 CI（2026-11-27）
+## 仓库与 CI（2026-11-27，2026-12-03 更新）
 
 - 远端：<https://github.com/ReachForStar/pi-qqbot>（public，默认分支 `main`）。
+- GitHub 元数据（2026-12-03）：description 与 `package.json` 一致；homepage 指向 npm 包页 `https://www.npmjs.com/package/pi-qqbot`；topics 为 `pi`、`pi-coding-agent`、`qqbot`、`qq`、`agent`、`bridge`、`bot`。
 - CI：`.github/workflows/ci.yml`，Node 22、Node 24 与 macOS 三个任务（macOS 用于验证 `ps` 进程身份与 launchd 渲染），步骤为 `npm ci` → typecheck → `npm test` → build → `npm pack --dry-run` 白名单校验（缺 `dist/cli.js`、`bin/pi-qqbot.js` 或混入真实 `pi-qqbot.json` 即失败）、`scripts/check-package-meta.sh` 校验 `license`、`engines.node` 与 README 徽标写法一致。
 - 发布：推 `v*` 标签触发 `.github/workflows/release.yml`（版本与标签一致 → verify → 包内容 → 许可证 → 从 `CHANGELOG.md` 抽本版段落作 release note → `npm publish --provenance` → 回查 registry 可见性 → `gh release create`）。发布步骤幂等，重跑只会补 Release。
 - README 徽标四枚，与 `pi-weixin-bridge` 一致：CI、npm 版本（`?color=blue`）、`License-MIT-yellow`、`Node-%3E%3D22-339933`。
