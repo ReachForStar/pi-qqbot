@@ -34,6 +34,12 @@ v0.1.4 之后累计了多项用户可见改动（群聊图片入站、群聊即�
 - 本地：`npm run verify`；`npm pack --dry-run` 核对包内容。
 - 远端：`npm view pi-qqbot@0.2.0 version`；`gh release view v0.2.0`；干净目录安装实测。
 
+## 发布结果（2026-12-03）
+
+- npm：`pi-qqbot@0.2.0` 可见，`latest` 指向 0.2.0；干净目录安装后 `pi-qqbot version` 返回 `pi-qqbot v0.2.0`。
+- GitHub Release：`v0.2.0` 为 Latest，说明取自 CHANGELOG 的 0.2.0 段落。
+- CI：Release 工作流 2m19s 成功（npm publish + 可见性回查 + Release）。
+
 ## 关联
 
 - 任务清单：`task_todo/task-release-0.2.0.md`
