@@ -40,4 +40,5 @@ status: active
 ## queries
 
 - [代码审查记录（ocr / 2026-11-27）](queries/code-review-2026-11-27.md) —— 37 条意见的复核结果、需修问题排序、判定有误的条目
+- [群聊图片入站根因与引用取图解法](queries/qq-image-inbound.md) —— 纯图片消息被 mentionGate 丢弃；quote-ref 引用取图；含 debug 排查
 - [隐私扫描记录（2026-11-27）](queries/privacy-audit-2026-11-27.md) —— 公开仓库的凭据/openid/本机痕迹扫描结果与未处理项

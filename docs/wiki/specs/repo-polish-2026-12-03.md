@@ -17,7 +17,7 @@ status: active
 2. **代码质量遗留**（`queries/code-review-2026-11-27.md` 的未修 low 项，部分仍存在）：`vitest.config.ts` 未纳入 `tsconfig` 检查；`src/format.ts` 存在嵌套三元；状态目录与敏感文件沿用默认 umask；测试替身返回值与真实文案一致，断言自证。
 3. **仓库治理文件缺失**：没有 `CONTRIBUTING.md`、`SECURITY.md`、GitHub issue/PR 模板与 `.editorconfig`。
 
-范围只含上述三类。不含需要真实 QQ 凭据或方向决策的功能验证（群聊、图片入站端到端、被动回复窗口边界）。
+范围只含上述三类。D 类（需真实 QQ 凭据或方向决策的功能验证）已拆出到 [QQ 入站验证](./qq-inbound-verification.md)。
 
 ## 验收标准
 

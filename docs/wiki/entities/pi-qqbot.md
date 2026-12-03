@@ -205,11 +205,14 @@ tail -f .pi-qqbot/bot.log     # 观察连接、启动配置与会话
 
 服务端细节：QQ 的 `msg_seq` 由 SDK 每次发送随机生成，同一条触发消息可发多条回复，不需要自行递增。
 
+## 图片入站（2026-12-03 实测）
+
+群聊直发图片收不到：QQ 群里「发图片」与「@机器人」是两条消息，纯图片消息无 `mentions`，被 SDK `mentionGate` 按 `no_mention` 丢弃。解法是启用 SDK `quoteRef`，用户**引用图片消息再 @**；`src/gateway.ts` 用 `isResolvedQuote` 取 `ctx.state.quote`，`src/media.ts#quotedAttachments` 映射后合并下载。详见 [群聊图片入站根因与引用取图解法](../queries/qq-image-inbound.md)。
+
 ## 尚未验证
 
-- 群聊：@ 门控、群 openid 白名单、长回复限频表现（只跑过私聊；`resolvePeer`/`isAllowed` 已有单测）。
-- 图片入站到模型的端到端效果：下载、mime 纠正、大小上限已有测试（本地 HTTP 服务器 + 真实 `fetch`），未用 QQ 真图验证。
-- 被动回复窗口边界：超过平台限制后的重发行为未测。
+- 群聊：授权按**发送者 openid**（2026-12-03 实测）；纯图片直发被 `mentionGate` 丢弃（预期）；未授权提示路径待测。
+- 被动回复窗口边界：超过 `replyLimit` 后的降级行为未测。
 
 ## 技能加载与 `/reload`
 

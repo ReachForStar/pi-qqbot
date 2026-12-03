@@ -2,6 +2,14 @@
 
 > 最新记录在最上方。
 
+## [2026-12-03] 定位群聊图片入站断点并落地引用取图
+
+- 根因：QQ 群「发图片」与「@机器人」是两条消息，纯图片消息无 mentions，被 SDK mentionGate 按 no_mention 丢弃，未进 handleMessage；非平台不下发、非下载失败。
+- 方案：启用 SDK quoteRef，引用图片消息再 @；gateway 用 isResolvedQuote 取 ctx.state.quote，media.quotedAttachments 映射 camelCase→snake_case 后合并下载。未采用「带附件放行」备选（会扩大触发面）。
+- 可观测性：gateway debug 打印「收到消息：附件 N 个」与「图片下载：保留 X/Y 个」。
+- 真机验证：日志 quote-ref fallback → 附件 1 → 保留 1/1；模型回复描述图片内容。
+- 新增 wiki：queries/qq-image-inbound.md；规格页 qq-inbound-verification.md。
+
 ## [2026-12-03] 维护 GitHub 仓库信息
 
 - 设置仓库 homepage 为 npm 包页；补 topics：pi、pi-coding-agent、qqbot、qq、agent、bridge、bot（取自 `package.json.keywords`）。
