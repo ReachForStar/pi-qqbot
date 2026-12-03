@@ -64,3 +64,4 @@ GROUP_MESSAGE_CREATE content=" <@…> 帮我看一下这个问题"
 - **群聊即时回执**：群聊 @ 后先回「已收到，正在处理」；忙时用「已排队/已插入」提示；私聊不发（已有「正在输入」）。实现：`src/enqueue.ts#receiptText`。
 - **直发附件提示**：群聊直发图片/文件（无 @）被 `mentionGate` 丢弃时，回「请引用该消息再 @ 我」。实现：`src/gateway.ts` 的 `mentionGate.onSkip`。
 - **下载失败可观测**：`downloadImages` 新增 `onSkip` 回调，报告「超过声明大小上限 / 下载失败 / 内容为空 / 实际超限」；gateway 在 debug 时写日志，并向发送者回失败原因与重试方式。
+- **被动回复额度降级可观测**：`TextSink` 在额度用尽、改主动发送时回调 `onFallback`，gateway 记日志「被动回复额度用尽，改主动发送」；`skipped`/下载失败提示也改为消耗额度。
