@@ -19,3 +19,9 @@ export function planEnqueue(isRunning: boolean, mode: MessageMode, queueLength: 
 		notice: mode === "steer" ? "已插入当前任务" : `已排队（前面还有 ${ahead} 条）`,
 	};
 }
+
+/** 群聊收到消息的即时回执：忙时用排队/插话提示，空闲时给统一确认；私聊不发。 */
+export function receiptText(isGroup: boolean, planNotice: string | undefined): string | undefined {
+	if (planNotice) return planNotice;
+	return isGroup ? "已收到，正在处理" : undefined;
+}

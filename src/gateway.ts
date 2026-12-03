@@ -15,7 +15,7 @@ import { createBinder, type Binder } from "./binder.ts";
 import { chunkMarkdown } from "./chunker.ts";
 import { runCommand } from "./commands.ts";
 import type { Config } from "./config.ts";
-import { planEnqueue } from "./enqueue.ts";
+import { planEnqueue, receiptText } from "./enqueue.ts";
 import { ReplyBudget } from "./reply-budget.ts";
 import { extractStickers, loadStickers, stickerPrompt } from "./stickers.ts";
 import { describeSkippedAttachments, downloadImages, quotedAttachments, transcribeVoice } from "./media.ts";
@@ -78,6 +78,13 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 			requireMentionInGroup: config.requireMention,
 			// 群聊里没人 @ 时按概率接一句；概率为 0 时等同于严格 @ 门控
 			isImplicitMention: () => config.groupReplyChance > 0 && Math.random() < config.groupReplyChance,
+			// 直发的图片/文件消息无 @ 会被门控丢弃；带附件时补一句操作提示，避免用户以为机器人坏了
+			onSkip: (ctx, decision) => {
+				if (decision.reason !== "no_mention" || (ctx.message.attachments?.length ?? 0) === 0) return;
+				ctx.bot
+					.sendText(ctx.replyTarget, "群聊发图片/文件请「引用」该消息再 @ 我；直发的附件消息不会触发。")
+					.catch((error: unknown) => log(`附件提示发送失败：${error instanceof Error ? error.message : String(error)}`));
+			},
 		}),
 	);
 	if (config.ratePerMinute > 0) {
@@ -178,11 +185,21 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 			const summary = attachments.map((attachment) => `${attachment.content_type ?? "?"}/${attachment.size ?? "?"}`).join(",");
 			log(`收到消息：scope=${peer.scope} 文本 ${text.length} 字，附件 ${attachments.length} 个（${summary}）`);
 		}
-		const images = await downloadImages(attachments);
+		const skippedReasons: string[] = [];
+		const images = await downloadImages(attachments, undefined, (_attachment, reason) => {
+			if (config.debug) log(`图片跳过：${reason}`);
+			skippedReasons.push(reason);
+		});
 		if (config.debug) log(`图片下载：保留 ${images.length}/${attachments.length} 个`);
 		const voice = transcribeVoice(attachments);
 		const skipped = describeSkippedAttachments(attachments);
 		if (skipped) await bot.sendText(message.replyTarget, skipped);
+		if (skippedReasons.length > 0) {
+			await bot.sendText(
+				message.replyTarget,
+				`${skippedReasons.length} 张图片未能下载（${[...new Set(skippedReasons)].join("、")}），可引用图片消息再 @ 我重试。`,
+			);
+		}
 
 		const input = composeInput(text || voice || "", personas.get(key), stickerHint);
 		// 附件可能全是图片以外的类型、语音没有转写、下载又失败，此时没有可处理的输入
@@ -190,7 +207,8 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 
 		const turn = acquireTurn(bot, key, message.replyTarget, peer, backend);
 		const plan = planEnqueue(backend.isRunning, config.mode, backend.queueLength);
-		if (plan.notice) await turn.sink.notice(plan.notice);
+		const receipt = receiptText(peer.scope === "group", plan.notice);
+		if (receipt) await turn.sink.notice(receipt);
 		lastTurns.set(key, { text: input, tools: turn.binder.toolCalls });
 		await backend.send(input, images, plan.mode);
 	}

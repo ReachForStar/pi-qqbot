@@ -53,19 +53,36 @@ export function quotedAttachments(quote: ResolvedQuote | undefined): AttachmentL
 	}));
 }
 
+/** 图片被跳过时报告原因，供日志与用户提示使用。 */
+export type ImageSkipReason = "超过声明大小上限" | "下载失败" | "内容为空" | "实际大小超限";
+
 /** 下载消息中的图片；非图片、超大、下载失败的一律跳过，不阻断对话。 */
 export async function downloadImages(
 	attachments: readonly AttachmentLike[],
 	maxBytes: number = MAX_IMAGE_BYTES,
+	onSkip?: (attachment: AttachmentLike, reason: ImageSkipReason) => void,
 ): Promise<ImageAttachment[]> {
 	const images: ImageAttachment[] = [];
 	for (const attachment of attachments) {
 		if (!attachment.content_type?.startsWith("image/")) continue;
-		if (attachment.size !== undefined && attachment.size > maxBytes) continue;
+		if (attachment.size !== undefined && attachment.size > maxBytes) {
+			onSkip?.(attachment, "超过声明大小上限");
+			continue;
+		}
 		// 单个附件失败（链接过期、网络抖动）不该让整轮回复失败
 		const buffer = await fetchBytes(attachment.url).catch(() => undefined);
-		if (!buffer) continue;
-		if (buffer.byteLength === 0 || buffer.byteLength > maxBytes) continue;
+		if (!buffer) {
+			onSkip?.(attachment, "下载失败");
+			continue;
+		}
+		if (buffer.byteLength === 0) {
+			onSkip?.(attachment, "内容为空");
+			continue;
+		}
+		if (buffer.byteLength > maxBytes) {
+			onSkip?.(attachment, "实际大小超限");
+			continue;
+		}
 		images.push({ data: buffer.toString("base64"), mimeType: sniffImageMime(buffer) ?? attachment.content_type });
 	}
 	return images;

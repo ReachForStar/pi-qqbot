@@ -52,6 +52,16 @@ describe("downloadImages", () => {
 		const images = await downloadImages([{ content_type: "image/png", url: "http://127.0.0.1:65531/none" }]);
 		expect(images).toEqual([]);
 	});
+
+	it("下载失败与超限通过回调报告原因", async () => {
+		const failed: string[] = [];
+		await downloadImages([{ content_type: "image/png", url: "http://127.0.0.1:65531/none" }], undefined, (_a, reason) => failed.push(reason));
+		expect(failed).toEqual(["下载失败"]);
+
+		const oversize: string[] = [];
+		await downloadImages([{ content_type: "image/png", url: `${base}/png`, size: 4096 }], 1024, (_a, reason) => oversize.push(reason));
+		expect(oversize).toEqual(["超过声明大小上限"]);
+	});
 });
 
 describe("sniffImageMime", () => {
