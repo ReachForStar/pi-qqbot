@@ -102,6 +102,23 @@ describe("createSink", () => {
 		expect(bot.sentTargets[1].msgId).toBeUndefined();
 	});
 
+	it("额度用尽降级时回调 onFallback", async () => {
+		const bot = new RecordingBot();
+		const budget = new ReplyBudget(1, 60_000);
+		let fallbacks = 0;
+		const sink = createSink(bot, { ...target, msgId: "MSG1" }, {
+			streaming: false,
+			markdown: false,
+			paragraph: true,
+			budget,
+			onFallback: () => {
+				fallbacks += 1;
+			},
+		});
+		await sink.finish("第一段\n\n第二段");
+		expect(fallbacks).toBe(1);
+	});
+
 	it("表情按名字发送图片，未知名字忽略", async () => {
 		const bot = new RecordingBot();
 		const stickers = [{ name: "开心", path: "/stickers/开心.png" }];

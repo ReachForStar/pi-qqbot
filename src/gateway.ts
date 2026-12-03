@@ -193,10 +193,10 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 		if (config.debug) log(`图片下载：保留 ${images.length}/${attachments.length} 个`);
 		const voice = transcribeVoice(attachments);
 		const skipped = describeSkippedAttachments(attachments);
-		if (skipped) await bot.sendText(message.replyTarget, skipped);
+		if (skipped) await bot.sendText(budget.reserve(message.replyTarget), skipped);
 		if (skippedReasons.length > 0) {
 			await bot.sendText(
-				message.replyTarget,
+				budget.reserve(message.replyTarget),
 				`${skippedReasons.length} 张图片未能下载（${[...new Set(skippedReasons)].join("、")}），可引用图片消息再 @ 我重试。`,
 			);
 		}
@@ -245,6 +245,7 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 			paragraph: config.chunkMode === "paragraph",
 			paragraphLimit: config.paragraphLimit,
 			budget,
+			onFallback: () => log(`被动回复额度用尽，改主动发送：${peer.scope} ${peer.peerId}`),
 			stickers,
 		});
 		const binder = createBinder(sink, {

@@ -34,6 +34,8 @@ export interface SinkOptions {
 	limit?: number;
 	/** 被动回复额度，缺省不限制。 */
 	budget?: ReplyBudget;
+	/** 额度用尽、降级为主动发送时回调，供日志诊断。 */
+	onFallback?: () => void;
 	/** 可发送的表情，缺省不支持表情。 */
 	stickers?: readonly Sticker[];
 }
@@ -131,6 +133,9 @@ class TextSink implements Sink {
 
 	/** 每次发送都消耗一次被动回复额度，用完自动降级为主动发送。 */
 	private reserve(): ReplyTarget {
-		return this.options.budget?.reserve(this.target) ?? this.target;
+		if (!this.options.budget) return this.target;
+		const reserved = this.options.budget.reserve(this.target);
+		if (this.target.msgId && !reserved.msgId) this.options.onFallback?.();
+		return reserved;
 	}
 }
