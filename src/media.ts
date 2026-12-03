@@ -1,3 +1,4 @@
+import type { ResolvedQuote } from "@tencent-connect/qqbot-nodejs";
 import type { ImageAttachment } from "./types.ts";
 
 /** 单张图片送入模型的上限。 */
@@ -40,6 +41,16 @@ export function describeSkippedAttachments(attachments: readonly AttachmentLike[
 	if (skipped.length === 0) return undefined;
 	const names = skipped.map((attachment) => attachment.filename ?? attachment.content_type ?? "未知附件");
 	return `已收到 ${skipped.length} 个暂不支持的附件：${names.join("、")}（当前只处理文本与图片）`;
+}
+
+/** 被引用消息的附件（quoteRef 解析结果）转成项目附件结构。 */
+export function quotedAttachments(quote: ResolvedQuote | undefined): AttachmentLike[] {
+	return (quote?.attachments ?? []).map((attachment) => ({
+		content_type: attachment.contentType,
+		url: attachment.url,
+		filename: attachment.filename,
+		asr_refer_text: attachment.asrText,
+	}));
 }
 
 /** 下载消息中的图片；非图片、超大、下载失败的一律跳过，不阻断对话。 */

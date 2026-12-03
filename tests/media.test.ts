@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
+import type { ResolvedQuote } from "@tencent-connect/qqbot-nodejs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { describeSkippedAttachments, downloadImages, sniffImageMime, transcribeVoice } from "../src/media.ts";
+import { describeSkippedAttachments, downloadImages, quotedAttachments, sniffImageMime, transcribeVoice } from "../src/media.ts";
 
 const PNG = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 const JPEG = Buffer.from("ffd8ffe000104a464946000101000001", "hex");
@@ -107,5 +108,24 @@ describe("transcribeVoice", () => {
 describe("describeSkippedAttachments 与语音", () => {
 	it("语音不再提示不支持", () => {
 		expect(describeSkippedAttachments([{ content_type: "audio/silk", url: "u", voice_wav_url: "w" }])).toBeUndefined();
+	});
+});
+
+describe("quotedAttachments", () => {
+	it("把被引用消息的 camelCase 附件映射成项目结构", () => {
+		const quote: ResolvedQuote = {
+			source: "msg_elements",
+			refKey: "7",
+			text: "[image]",
+			attachments: [{ contentType: "image/png", url: "https://example.test/a.jpg", filename: "a.jpg", asrText: undefined }],
+		};
+		expect(quotedAttachments(quote)).toEqual([
+			{ content_type: "image/png", url: "https://example.test/a.jpg", filename: "a.jpg", asr_refer_text: undefined },
+		]);
+	});
+
+	it("无引用或无附件时为空", () => {
+		expect(quotedAttachments(undefined)).toEqual([]);
+		expect(quotedAttachments({ source: "none", refKey: "1", text: "" })).toEqual([]);
 	});
 });

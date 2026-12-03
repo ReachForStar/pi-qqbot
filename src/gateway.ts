@@ -5,6 +5,8 @@ import {
 	errorHandler,
 	mentionGate,
 	messageFilter,
+	quoteRef,
+	type ResolvedQuote,
 	rateLimiter,
 	typingIndicator,
 } from "@tencent-connect/qqbot-nodejs";
@@ -16,7 +18,7 @@ import type { Config } from "./config.ts";
 import { planEnqueue } from "./enqueue.ts";
 import { ReplyBudget } from "./reply-budget.ts";
 import { extractStickers, loadStickers, stickerPrompt } from "./stickers.ts";
-import { describeSkippedAttachments, downloadImages, transcribeVoice } from "./media.ts";
+import { describeSkippedAttachments, downloadImages, quotedAttachments, transcribeVoice } from "./media.ts";
 import { Members } from "./members.ts";
 import { resolvePeer } from "./peers.ts";
 import type { SessionRouter } from "./router.ts";
@@ -67,6 +69,7 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 		logger: { info: log, warn: log, error: log, debug: config.debug ? log : () => {} },
 	});
 
+	bot.use(quoteRef());
 	bot.use(errorHandler({ format: (error) => `处理失败：${error.message}` }));
 	bot.use(messageFilter({ skipSelfEcho: true, dedup: { windowMs: 5000 } }));
 	bot.use(contentSanitizer({ stripBotMention: true }));
@@ -95,16 +98,16 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 	bot.on("disconnected", (event) => log(`连接断开：${event.code}（将${event.willReconnect ? "自动重连" : "停止重连"}）`));
 	bot.on("error", (error) => log(`网关错误：${error.message}`));
 
-	bot.on("message", async (_ctx, message) => {
+	bot.on("message", async (ctx, message) => {
 		try {
-			await handleMessage(bot, message);
+			await handleMessage(bot, message, ctx.state.quote);
 		} catch (error) {
 			log(`处理消息失败：${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 			await bot.sendText(message.replyTarget, `处理失败：${error instanceof Error ? error.message : String(error)}`);
 		}
 	});
 
-	async function handleMessage(bot: QQBot, message: QQBotInboundMessage): Promise<void> {
+	async function handleMessage(bot: QQBot, message: QQBotInboundMessage, quoteState?: unknown): Promise<void> {
 		const receivedAt = Date.now();
 		const peer = resolvePeer(message);
 		const text = message.content.trim();
@@ -169,8 +172,14 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 			return;
 		}
 
-		const attachments = message.attachments ?? [];
+		const quote = isResolvedQuote(quoteState) ? quoteState : undefined;
+		const attachments = [...(message.attachments ?? []), ...quotedAttachments(quote)];
+		if (config.debug) {
+			const summary = attachments.map((attachment) => `${attachment.content_type ?? "?"}/${attachment.size ?? "?"}`).join(",");
+			log(`收到消息：scope=${peer.scope} 文本 ${text.length} 字，附件 ${attachments.length} 个（${summary}）`);
+		}
 		const images = await downloadImages(attachments);
+		if (config.debug) log(`图片下载：保留 ${images.length}/${attachments.length} 个`);
 		const voice = transcribeVoice(attachments);
 		const skipped = describeSkippedAttachments(attachments);
 		if (skipped) await bot.sendText(message.replyTarget, skipped);
@@ -184,6 +193,10 @@ export function startGateway({ config, router, log }: GatewayOptions): Gateway {
 		if (plan.notice) await turn.sink.notice(plan.notice);
 		lastTurns.set(key, { text: input, tools: turn.binder.toolCalls });
 		await backend.send(input, images, plan.mode);
+	}
+
+	function isResolvedQuote(value: unknown): value is ResolvedQuote {
+		return typeof value === "object" && value !== null && "refKey" in value && "text" in value && "source" in value;
 	}
 
 	/** 时间、人设、表情清单按轮拼在用户输入前，命令不经过这里。 */
