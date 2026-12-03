@@ -209,6 +209,8 @@ tail -f .pi-qqbot/bot.log     # 观察连接、启动配置与会话
 
 群聊直发图片收不到：QQ 群里「发图片」与「@机器人」是两条消息，纯图片消息无 `mentions`，被 SDK `mentionGate` 按 `no_mention` 丢弃。解法是启用 SDK `quoteRef`，用户**引用图片消息再 @**；`src/gateway.ts` 用 `isResolvedQuote` 取 `ctx.state.quote`，`src/media.ts#quotedAttachments` 映射后合并下载。详见 [群聊图片入站根因与引用取图解法](../queries/qq-image-inbound.md)。
 
+群聊 @ 后先回「已收到，正在处理」（`src/enqueue.ts#receiptText`，忙时用排队/插话提示，私聊不发）；直发附件被丢弃时回操作提示（`mentionGate.onSkip`）；图片下载失败/超限会告知发送者原因（`downloadImages` 的 `onSkip` 回调）。
+
 ## 尚未验证
 
 - 群聊：授权按**发送者 openid**（2026-12-03 实测）；纯图片直发被 `mentionGate` 丢弃（预期）；未授权提示路径待测。
