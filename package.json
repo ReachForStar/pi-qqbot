@@ -7,6 +7,7 @@
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
+		"bench": "node --import tsx scripts/bench-hotpath.ts",
 		"verify": "npm run typecheck && npm test && npm run build",
 		"prepublishOnly": "npm run verify",
 		"service": "node --import tsx src/cli.ts",
@@ -19,6 +20,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
+		"fast-check": "^5.0.1",
 		"tsx": "^4.23.15",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
