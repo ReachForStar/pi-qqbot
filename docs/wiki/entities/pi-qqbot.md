@@ -54,6 +54,7 @@ status: active
 - GitHub 元数据（2026-12-03）：description 与 `package.json` 一致；homepage 指向 npm 包页 `https://www.npmjs.com/package/pi-qqbot`；topics 为 `pi`、`pi-coding-agent`、`qqbot`、`qq`、`agent`、`bridge`、`bot`。
 - CI：`.github/workflows/ci.yml`，Node 22、Node 24 与 macOS 三个任务（macOS 用于验证 `ps` 进程身份与 launchd 渲染），步骤为 `npm ci` → typecheck → `npm test` → build → `npm pack --dry-run` 白名单校验（缺 `dist/cli.js`、`bin/pi-qqbot.js` 或混入真实 `pi-qqbot.json` 即失败）、`scripts/check-package-meta.sh` 校验 `license`、`engines.node` 与 README 徽标写法一致。
 - 发布：推 `v*` 标签触发 `.github/workflows/release.yml`（版本与标签一致 → verify → 包内容 → 许可证 → 从 `CHANGELOG.md` 抽本版段落作 release note → `npm publish --provenance` → 回查 registry 可见性 → `gh release create`）。发布步骤幂等，重跑只会补 Release。
+- 发布记录：0.2.0（2026-12-03，新增群聊图片入站与即时回执）、0.2.1（2027-01-01，修复与提速，见 [发布 0.2.1](../specs/release-0.2.1.md)）。
 - README 徽标四枚，与 `pi-weixin-bridge` 一致：CI、npm 版本（`?color=blue`）、`License-MIT-yellow`、`Node-%3E%3D22-339933`。
   - 版本徽标必须显式指定颜色：shields.io 按语义化版本上色，**0.x 默认橙色**，1.0.0 起才自动变蓝（实测 `ms@2.1.3` 蓝、`wtfnode@0.10.1` 橙）。
   - 许可证徽标用静态样式：`img.shields.io/npm/l/...` 在 npm 暂存发布期间取不到包会渲染成 `package not found`，且错误结果缓存 4 小时。

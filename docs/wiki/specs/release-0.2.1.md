@@ -42,6 +42,15 @@ v0.2.0 之后合并了一批用户可见改动与内部重构（`0ec310b` 提速
 - 本地：`npm run verify`；`npm run bench`；`npm pack --dry-run`；`bash scripts/check-package-meta.sh`。
 - 远端：`gh run list` 看 Release 工作流；`npm view pi-qqbot@0.2.1 version` 与 `npm view pi-qqbot dist-tags`；`gh release view v0.2.1`；`tmp/` 干净目录安装实测。
 
+## 发布结果（2027-01-01）
+
+- 提交与标签：`7ca0625`（chore 发布 0.2.1：package.json、package-lock.json、README、CHANGELOG）、`0956ec1`（wiki 发布规格，tag `v0.2.1`）。
+- 本地：`npm run verify` 通过（21 文件 187 项 + build）；`npm run bench` PASS（组合热路径 148 → 0.854 µs，173.3x；`isMember` 0.027 µs；`MappingStore.get` 0.018 µs）；`npm pack --dry-run --json` 58 个文件，无 `src/`、`tests/`、真实 `pi-qqbot.json`，也无旧构建残留（先删 `dist/` 重建）；`scripts/check-package-meta.sh` 通过；`node dist/cli.js version` 输出 `pi-qqbot v0.2.1`。
+- CI：Release 工作流 53161906349（`v0.2.1`）3m00s 全部步骤 success；main 上 `0956ec1` 的 CI 成功（前一个 `7ca0625` 的 CI 被后续 push 的 concurrency 取消，非失败）。
+- npm：`npm view pi-qqbot@0.2.1 version` → `0.2.1`；`dist-tags.latest` → `0.2.1`。
+- GitHub Release：`v0.2.1` 为 Latest，说明取自 CHANGELOG 的 0.2.1 段（修复 / 性能 / 内部）。
+- 干净目录安装：`tmp/release-0.2.1-install` 安装 `pi-qqbot@0.2.1` 后 `pi-qqbot version` → `pi-qqbot v0.2.1`；包内只有 `bin`、`dist`、`CHANGELOG.md`、`LICENSE`、`package.json`、`pi-qqbot.example.json`、`README.md`，`dist` 无旧 `service-cli` 残留。
+
 ## 关联
 
 - 任务清单：`task_todo/task-release-0.2.1.md`

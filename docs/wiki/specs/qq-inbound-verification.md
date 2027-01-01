@@ -3,7 +3,7 @@ title: QQ 入站验证（图片入站、群聊门控、被动回复窗口）
 type: spec
 tags: [QQ, 入站, 图片, 群聊, 验证]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2027-01-01
 status: active
 ---
 
@@ -63,6 +63,10 @@ status: active
 - 真机：修改 `pi-qqbot.json` 加 `"debug": true` → 重启实例 → 用户重发图片与群消息 → 读 `.pi-qqbot/bot.log` 与本地会话 `.jsonl`。
 - 群聊门控：不 @ / @ 各发一条；新群不发 @ 观察未授权提示。
 - 被动回复窗口：制造长回复触发多条发送，观察超限降级。
+
+## 复核（2027-01-01）
+
+- 2027-01-01 的瘦身重构（`0ec310b`）后 V1–V5 结论仍成立：`src/media.ts#downloadImages` 仍有 `.catch(() => undefined)` 与跳过 `continue`，并保留 `onSkip` 回调报告原因；`src/gateway.ts` 仍有 `mentionGate.onSkip` 提示与 debug 日志「图片下载：保留 x/y 个」；`src/agent.ts` 仍把图片作为 image content 传给会话。
 
 ## 关联
 

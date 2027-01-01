@@ -7,7 +7,10 @@
 - 版本 0.2.1（patch）：0.2.0 之后无新功能，只有围栏分片超限、重置期间入站消息、中止轮表情标记、被动回复额度过期计数、网关 turn 回收、重启脚本入口六项修复，加消息热路径提速与 `src/**` 瘦身。
 - 同步四处版本：`package.json`、`package-lock.json` 根版本、README 快速开始示例、CHANGELOG 新增 0.2.1 段（修复 / 性能 / 内部），补 `[0.2.1]`、`[0.2.0]` 对比链接。
 - 本地：`npm run verify`（21 文件 187 项 + build）、`npm run bench` PASS（组合 0.854 µs，173.3x）、`npm pack --dry-run` 58 个文件无 `src/`/`tests/`/真实配置、`check-package-meta.sh` 通过；干净重建后 `node dist/cli.js version` = `pi-qqbot v0.2.1`。
-- 规格：[发布 0.2.1](specs/release-0.2.1.md)。
+- 规格：[发布 0.2.1](specs/release-0.2.1.md)；提交 `7ca0625`（chore 发布 0.2.1）、`0956ec1`（wiki 规格，tag `v0.2.1`）。
+- 远端：Release 工作流 53161906349（`v0.2.1`）3m00s 全部步骤 success；`npm view pi-qqbot@0.2.1 version` = 0.2.1，`dist-tags.latest` = 0.2.1；`gh release view v0.2.1` 为 Latest，说明取自 CHANGELOG 0.2.1 段；`tmp/release-0.2.1-install` 干净安装后 `pi-qqbot version` = `pi-qqbot v0.2.1`，包内无 `src/`/`tests/`/真实配置。
+- 体检处理：`specs/repo-polish-2026-12-03.md`、`specs/qq-inbound-verification.md` 补「复核（2027-01-01）」并更新 updated；其中记一处漂移：`src/format.ts#formatToolResult` 在瘦身时合并回嵌套三元，B2 的「无嵌套三元」形式不再成立（行为不变，I-F1 覆盖）。
+- 更新 `entities/pi-qqbot.md` 发布记录、`index.md` specs 链接。
 
 ## [2027-01-01] 提速 100 倍、瘦身 55%、缺陷属性化与不变量
 

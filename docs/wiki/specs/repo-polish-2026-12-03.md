@@ -3,7 +3,7 @@ title: 仓库完善（文档一致性、代码质量遗留、治理文件）
 type: spec
 tags: [仓库, 完善, 文档, 代码质量, 治理]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2027-01-01
 status: active
 ---
 
@@ -80,6 +80,12 @@ status: active
 - 对 C3/C4：用仓库内 `yaml` 包解析校验 issue 模板；人工核对 PR 模板条目。
 - 对 A1：读取 `npm test` 输出与 README 文本比对。
 - 对 A2：`grep` 检查 `ci.yml` 无系统临时路径。
+
+## 复核（2027-01-01）
+
+- 2027-01-01 的瘦身重构（`0ec310b`）后仍成立：`vitest.config.ts` 在 `tsconfig.json` 的 `include` 中（B1）；`stateDir`/`cwd` 仍以 `0o700` 新建，`store.ts` 原子写、`pid.ts`/`lock.ts` 记录与 `daemon.ts` 日志仍为 `0o600`（B3）；`tests/fake-backend.ts` 仍返回中性哨兵（B4）。
+- B2 的写法不再成立：`src/format.ts#formatToolResult` 在瘦身时合并回嵌套三元（`preview ? … : event.isError ? " 失败" : ""`），输出行为不变，属性测试 I-F1 覆盖。本页保留原验收记录；若恢复「无嵌套三元」需另开改动。
+- A/C 项结论不变；README 测试数现有 21 个文件 187 项（含属性测试与不变量穷举），与 `npm test` 一致。
 
 ## 关联
 
