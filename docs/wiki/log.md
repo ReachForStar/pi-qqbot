@@ -2,6 +2,14 @@
 
 > 最新记录在最上方。
 
+## [2027-01-01] 提速 100 倍、瘦身 55%、缺陷属性化与不变量
+
+- 性能：`Members` 加 `active` Set 索引（O(1)）、`MappingStore` 加内存缓存（唯一写者由 `ProcessLock` 保证）；`npm run bench`：组合热路径 148 µs → 0.86 µs（约 172x）、`isMember` 39.7 → 0.024 µs、`MappingStore.get` 108.4 → 0.019 µs。
+- 瘦身：`src/**` 3039 → 1360 行（−55.2%，26 文件不变、无删功能、导出名不变、单行 ≤160）；合并 `members`/`store` 的原子写 IO、`lock`/`pid` 的记录解析；修 `scripts/restart.sh` 指向不存在的 `src/service-cli.ts`。
+- 反例修复：`chunkMarkdown` 围栏分片曾达 41>40；`SessionRouter` 重置期间 `acquire` 拿到随后被 dispose 的后端；`binder` 中止路径把 `[表情:名字]` 原样发出；`ReplyBudget.usedFor` 过期仍返回旧计数；`gateway` turn 回收误删新 turn。
+- 测试：新增 `tests/properties.test.ts`（fast-check 31 项）与 `tests/invariants.test.ts`（有界穷举 9 项：Members 400 序列、ReplyBudget 682 序列、chunker 2000 组合、binder 全穷举、SessionRouter 30 组交错）；全量 21 文件 187 项通过，`npm run verify` 绿。
+- 知识沉淀：新增 [不变量与反例](queries/invariants-2027-01-01.md)、[缺陷属性矩阵](queries/defect-property-matrix.md)；规格 [100x/slim/property/invariants](specs/100x-slim-property-invariants.md)；同时补齐 `index.md` 缺失的 specs 链接（`release-0.2.0.md`、`qq-inbound-verification.md`）。
+
 ## [2026-12-03] 发布 0.2.0 到 npm 与 GitHub
 
 - 版本 0.2.0：新增群聊图片引用入站、群聊即时回执、直发附件提示、下载失败反馈；修复被动回复额度降级可观测；状态目录/敏感文件权限收紧；补治理文件。

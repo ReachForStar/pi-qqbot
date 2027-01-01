@@ -3,7 +3,7 @@ title: pi-qqbot（本项目实现现状）
 type: entity
 tags: [pi-qqbot, qqbot, 实现, 桥接]
 created: 2026-11-27
-updated: 2026-12-03
+updated: 2027-01-01
 status: active
 ---
 
@@ -83,7 +83,7 @@ status: active
 | `src/service/rotate.ts` | 启动前日志轮转（`.1`） |
 | `src/service/daemon.ts` | `start`（派生脱离子进程 + 等就绪标记）、`stop`（SIGTERM → 宽限期 → SIGKILL）、`status`、`tailLog` |
 | `src/service/units.ts` | systemd unit 与 launchd plist 渲染（纯函数，可测） |
-| `src/service-cli.ts` | `npm run service -- start\|stop\|restart\|status\|logs\|install\|uninstall` |
+| `src/service/cli.ts` | `npm run service -- start\|stop\|restart\|status\|logs\|install\|uninstall` |
 
 `src/main.ts` 启动时获取单实例锁并写 PID 记录，退出时释放；`scripts/restart.sh` 只剩转发到 service CLI 的薄封装。
 
@@ -98,7 +98,7 @@ status: active
 - **QQ 平台连通**：真实凭据启动，`getAppAccessToken` 取到 token → `wss://api.sgroup.qq.com/websocket` READY，日志「已连接 QQ 开放平台（AppID &lt;APPID&gt;）」，SIGTERM 干净退出。
 - **真实 QQ 往返**：私聊发「你是谁」「你用的是什么模型？」，第一条立即建会话并跑完（含一次工具调用），第二条在运行中排队；回复发送接口均返回 200。会话文件 `~/.pi-qqbot/sessions/*.jsonl` 里可见 user → assistant → toolResult → assistant 完整链路。
 - **真实 pi 链路**（`tests/integration-agent.ts`）：创建会话 → `prompt` → 工具调用（`▸ ls`）→ 文本增量 → `settled` 收尾 → 会话文件落盘 → 用同一文件恢复，状态显示历史保留（用户 1 条、助手 2 条、工具调用 1 次）。
-- **单元测试**：19 个文件 141 项通过（2026-12-03 实测）；`tsc --noEmit` 无错误。
+- **单元测试**：21 个文件 187 项通过（2027-01-01 实测，含 31 项 fast-check 属性测试与 9 项有界穷举模型检查）；`tsc --noEmit` 无错误。
 
 ## 开发与发布的一致性（易踩）
 
@@ -256,3 +256,10 @@ tail -f .pi-qqbot/bot.log     # 观察连接、启动配置与会话
 - 工具审批未实现：pi 无内置审批，本项目以「白名单 + 独立工作目录 + 工具集收窄」控制风险，代价是白名单内用户拥有完整 shell。
 - 发送用纯文本而非 Markdown：Markdown 需要平台单独开通权限，纯文本不依赖权限且群聊表现一致。
 - 会话按 peer 一个 pi 会话，`/new` 用重置路由而非派生新 id：老会话文件不删除，映射表改指向新文件。
+
+## 性能、体量与形式化（2027-01-01）
+
+- **热路径提速**：`npm run bench`（`scripts/bench-hotpath.ts`）测 gateway 调模型前的 CPU 路径——组合 148 µs → 0.86 µs（约 172x），`Members.isMember`（5000 成员）39.7 µs → 0.024 µs（索引 Set，O(1)），`MappingStore.get`（500 条磁盘）108.4 µs → 0.019 µs（内存缓存）。缓存前提：同一状态目录单写者由 `ProcessLock` 保证。
+- **瘦身**：`src/**` 从 3039 行降到 1360 行（−55.2%，26 个文件，导出名不变，单行 ≤160）；重复实现合并（`members` 复用 `store.diskIo`、`lock` 复用 `pid.parsePidRecord`）；`scripts/restart.sh` 修正为 `src/cli.ts`。
+- **反例修复**：`chunkMarkdown` 围栏片长超限；`SessionRouter` 重置期间的 `acquire` 拿到已 dispose 后端；`binder` 中止路径漏剥表情标记；`ReplyBudget.usedFor` 过期不清零；`gateway` turn 回收误删新 turn。
+- **属性测试与不变量**：`tests/properties.test.ts`（fast-check）、`tests/invariants.test.ts`（有界穷举）。清单见 [隐式不变量与反例](../queries/invariants-2027-01-01.md)，历史缺陷对照见 [缺陷属性矩阵](../queries/defect-property-matrix.md)，过程见 [规格](../specs/100x-slim-property-invariants.md)。
