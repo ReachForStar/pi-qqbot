@@ -2,6 +2,13 @@
 
 > 最新记录在最上方。
 
+## [2027-01-01] 发布 0.2.1 到 npm 与 GitHub
+
+- 版本 0.2.1（patch）：0.2.0 之后无新功能，只有围栏分片超限、重置期间入站消息、中止轮表情标记、被动回复额度过期计数、网关 turn 回收、重启脚本入口六项修复，加消息热路径提速与 `src/**` 瘦身。
+- 同步四处版本：`package.json`、`package-lock.json` 根版本、README 快速开始示例、CHANGELOG 新增 0.2.1 段（修复 / 性能 / 内部），补 `[0.2.1]`、`[0.2.0]` 对比链接。
+- 本地：`npm run verify`（21 文件 187 项 + build）、`npm run bench` PASS（组合 0.854 µs，173.3x）、`npm pack --dry-run` 58 个文件无 `src/`/`tests/`/真实配置、`check-package-meta.sh` 通过；干净重建后 `node dist/cli.js version` = `pi-qqbot v0.2.1`。
+- 规格：[发布 0.2.1](specs/release-0.2.1.md)。
+
 ## [2027-01-01] 提速 100 倍、瘦身 55%、缺陷属性化与不变量
 
 - 性能：`Members` 加 `active` Set 索引（O(1)）、`MappingStore` 加内存缓存（唯一写者由 `ProcessLock` 保证）；`npm run bench`：组合热路径 148 µs → 0.86 µs（约 172x）、`isMember` 39.7 → 0.024 µs、`MappingStore.get` 108.4 → 0.019 µs。

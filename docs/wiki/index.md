@@ -36,6 +36,7 @@ status: active
 ## specs
 
 - [提速 100 倍、瘦身一半、历史缺陷属性化与隐式不变量](specs/100x-slim-property-invariants.md) —— 性能基准与索引缓存、src 行数减半、缺陷属性矩阵、不变量与反例；含实施结果
+- [发布 0.2.1（npm 与 GitHub Release）](specs/release-0.2.1.md) —— 版本号取 0.2.1、四处版本一致、CHANGELOG 分类与远端验证方式；含发布结果
 - [发布 0.2.0（npm 与 GitHub Release）](specs/release-0.2.0.md) —— 版本一致性、npm 可见性、Release 说明与包内容白名单
 - [QQ 入站验证（图片入站、群聊门控、被动回复窗口）](specs/qq-inbound-verification.md) —— 群聊图片直发被门控丢弃与引用取证验证
 - [仓库完善（文档一致性、代码质量遗留、治理文件）](specs/repo-polish-2026-12-03.md) —— A 文档/CI 一致性、B 代码质量 low 项、C 治理文件的验收与验证
