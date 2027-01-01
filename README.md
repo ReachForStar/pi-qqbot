@@ -260,7 +260,8 @@ npm run dev              # watch 模式
 
 ```bash
 npm run typecheck                 # tsc --noEmit
-npm test                          # 19 个文件 141 项单测
+npm test                          # 21 个文件 187 项单测（含 fast-check 属性测试与不变量穷举）
+npm run bench                     # 热路径基准（Members 索引 / 映射表缓存 / 组合路径）
 npm run verify                    # typecheck + test + build
 node --import tsx tests/integration-agent.ts    # 真实 pi 会话冒烟（需要本机模型可用）
 node --import tsx tests/integration-reload.ts   # 技能重载与 /new 行为
