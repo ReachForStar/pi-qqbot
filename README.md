@@ -42,7 +42,7 @@
 
 ```bash
 npm i -g pi-qqbot
-pi-qqbot version      # 期望：pi-qqbot v0.2.0
+pi-qqbot version      # 期望：pi-qqbot v0.2.1
 ```
 
 不想全局安装就用 `npx pi-qqbot <命令>`。

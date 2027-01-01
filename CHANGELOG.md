@@ -2,6 +2,27 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2027-01-01
+
+### 修复
+
+- **围栏代码块分片超限**：围栏内预留闭合围栏的 4 个字符，每片长度不再超过上限；围栏行本身放不下时按普通行处理。
+- **会话重置期间的入站消息**：`/new`、`/resume` 切换在途时到达的消息，统一等待切换完成，不再拿到随后被销毁的会话实例。
+- **中止轮的文本**：中止回复同样剥离 `[表情:名字]` 标记，标记不再原样发给用户，中止轮也不发表情。
+- **被动回复额度过期计数**：窗口过期后 `usedFor` 归零，不再沿用旧窗口计数。
+- **网关 turn 回收**：旧 turn 收尾只回收自己那条记录，不会误删同一会话新建的 turn。
+- **重启脚本入口**：`scripts/restart.sh` 指向真实入口 `src/cli.ts`。
+
+### 性能
+
+- **消息热路径提速**：`Members` 维护活跃成员索引（`isMember` 从 O(n) 降到 O(1)），`MappingStore` 增加内存缓存（多实例写入仍先读盘合并）。`npm run bench` 实测：组合热路径 148 µs → 0.86 µs（约 172x），`isMember`（5000 成员）39.7 µs → 0.024 µs，`MappingStore.get`（500 条）108.4 µs → 0.019 µs。
+- **边界**：缓存假设同一状态目录只有一个写入者，由 `ProcessLock` 保证；该假设登记在 `docs/wiki/queries/invariants-2027-01-01.md`。
+
+### 内部
+
+- `src/**` 从 3039 行精简到 1360 行（−55.2%），公开导出名不变；`members.ts` 复用 `store.ts` 的磁盘读写，`lock.ts` 复用 `pid.ts` 的 PID 记录解析。
+- 新增 `tests/properties.test.ts`（fast-check 属性测试 31 项）与 `tests/invariants.test.ts`（有界穷举模型检查 9 项），当前共 21 个测试文件 187 项；新增 `npm run bench` 基准脚本 `scripts/bench-hotpath.ts`。
+
 ## [0.2.0] - 2026-12-03
 
 ### 新增
@@ -83,6 +104,8 @@
 - 要求 Node.js ≥ 22；跑在本机的 pi 环境之上，模型与凭据由 pi 侧提供。
 - pi 不内置工具审批，本项目以「白名单 + 独立工作目录 + 工具集收窄」控制风险。
 
+[0.2.1]: https://github.com/ReachForStar/pi-qqbot/releases/tag/v0.2.1
+[0.2.0]: https://github.com/ReachForStar/pi-qqbot/releases/tag/v0.2.0
 [0.1.4]: https://github.com/ReachForStar/pi-qqbot/releases/tag/v0.1.4
 [0.1.3]: https://github.com/ReachForStar/pi-qqbot/releases/tag/v0.1.3
 [0.1.2]: https://github.com/ReachForStar/pi-qqbot/releases/tag/v0.1.2
